@@ -1,4 +1,5 @@
 <?php
+use MediaWiki\Html\Html;
 const statuses = [
 	'new' => 'scratch-confirmaccount-new',
 	'awaiting-admin' => 'scratch-confirmaccount-awaiting-admin',
