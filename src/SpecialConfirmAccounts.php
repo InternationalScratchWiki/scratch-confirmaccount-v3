@@ -3,6 +3,7 @@ require_once __DIR__ . '/common.php';
 require_once __DIR__ . '/database/DatabaseInteractions.php';
 require_once __DIR__ . '/subpages/RequestPage.php';
 require_once __DIR__ . '/subpages/RequirementsBypassPage.php';
+
 use MediaWiki\Html\Html;
 
 function truncate(string $str, int $length) : string {
@@ -44,12 +45,15 @@ class SpecialConfirmAccounts extends SpecialPage {
 	private JobQueueGroup $jobQueueGroup;
 	
 	function __construct(JobQueueGroup $jobQueueGroup) {
-		parent::__construct( 'ConfirmAccounts');
+		parent::__construct( 'ConfirmAccounts' );
+
 		$this->jobQueueGroup = $jobQueueGroup;
 	}
+
 	public function getRestriction(): string {
 		return 'createaccount';
 	}
+
 	function getGroupName() {
 		return 'users';
 	}
