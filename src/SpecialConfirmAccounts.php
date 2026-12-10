@@ -4,6 +4,8 @@ require_once __DIR__ . '/database/DatabaseInteractions.php';
 require_once __DIR__ . '/subpages/RequestPage.php';
 require_once __DIR__ . '/subpages/RequirementsBypassPage.php';
 
+use MediaWiki\Html\Html;
+
 function truncate(string $str, int $length) : string {
 	assert($length >= 0);
 	
@@ -43,9 +45,13 @@ class SpecialConfirmAccounts extends SpecialPage {
 	private JobQueueGroup $jobQueueGroup;
 	
 	function __construct(JobQueueGroup $jobQueueGroup) {
-		parent::__construct( 'ConfirmAccounts', 'createaccount' );
-		
+		parent::__construct( 'ConfirmAccounts' );
+
 		$this->jobQueueGroup = $jobQueueGroup;
+	}
+
+	public function getRestriction(): string {
+		return 'createaccount';
 	}
 
 	function getGroupName() {

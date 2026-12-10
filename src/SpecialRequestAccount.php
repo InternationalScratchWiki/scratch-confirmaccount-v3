@@ -10,6 +10,7 @@ require_once __DIR__ . '/subpages/RequestPage.php';
 use ScratchConfirmAccount\Hook\HookRunner;
 
 use MediaWiki\HookContainer\HookContainer;
+use MediaWiki\Html\Html;
 
 class SpecialRequestAccount extends SpecialPage {
 	const REQUEST_NOTES_MAX_LENGTH = 5000;

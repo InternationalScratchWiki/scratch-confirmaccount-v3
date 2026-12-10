@@ -7,6 +7,8 @@ use ScratchConfirmAccount\Hook\HookRunner;
 
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Revision\SlotRecord;
+use MediaWiki\Html\Html;
+use MediaWiki\Linker\Linker;
 
 function isAuthorizedToViewRequest($requestId, $userContext, &$session) {
 	return $userContext === 'admin' || ($session->exists('requestId') && $session->get('requestId') === $requestId);
@@ -106,39 +108,39 @@ function requestActionsForm(AccountRequest &$accountRequest, string $userContext
 	if (isActionableRequest($accountRequest, $userContext)) { //don't allow anyone to comment on accepted requests and don't allow regular users to comment on rejected requests
 		$disp = '';
 		$userOptionsLookup = MediaWikiServices::getInstance()->getUserOptionsLookup();
-		
+
 		//show the header
 		$disp .= Html::element(
 			'h4',
 			[],
 			wfMessage(actionHeadingsByContext[$userContext])->text()
 		);
-		
+
 		$disp .= Html::openElement(
 			'form',
 			[
-				'action' => $pageContext->getPageTitle()->getLocalUrl(),
+				'action' => $pageContext->getPageTitle()->getLocalURL(),
 				'method' => 'post',
 				'enctype' => 'multipart/form-data',
 				'class' => 'mw-scratch-confirmaccount-request-form'
 			]
 		);
-		
+
 		$disp .= Html::element('input', [
 			'type' => 'hidden',
 			'name' => 'csrftoken',
 			'value' => setCSRFToken($session)
 		]);
-		
+
 		$disp .= Html::rawElement(
 			'input',
 			[
 				'type' => 'hidden',
 				'name' => 'shouldOpenScratchPage',
-				'value' => $userContext === 'admin' && !$hasHandledBefore && $userOptionsLookup->getOption( $user, 'scratch-confirmaccount-open-scratch')
+				'value' => $userContext === 'admin' && !$hasHandledBefore && $userOptionsLookup->getOption($user, 'scratch-confirmaccount-open-scratch') ? '1' : '0'
 			]
 		);
-		
+
 		$disp .= Html::rawElement(
 			'input',
 			[
@@ -147,7 +149,7 @@ function requestActionsForm(AccountRequest &$accountRequest, string $userContext
 				'value' => $accountRequest->id
 			]
 		);
-		
+
 		$disp .= Html::rawElement('input',
 			[
 				'type' => 'hidden',
@@ -155,7 +157,7 @@ function requestActionsForm(AccountRequest &$accountRequest, string $userContext
 				'value' => $timestamp
 			]
 		);
-		
+
 		//show the list of actions, or just a hidden element if there is only one available action
 		$usable_actions = array_filter(actions, function($action) use($userContext) { return in_array($userContext, $action['performers']); });
 
@@ -171,9 +173,9 @@ function requestActionsForm(AccountRequest &$accountRequest, string $userContext
 			);
 		} else {
 			$disp .= Html::openElement('ul', ['class' => 'mw-scratch-confirmaccount-actions-list']);
-			
+
 			$selectedAction = $request->getText('action') ?? '';
-			
+
 			$disp .= implode(array_map(function($key, $val) use ($selectedAction) {
 				$row = Html::openElement('li');
 				$row .= Html::element(
@@ -197,12 +199,24 @@ function requestActionsForm(AccountRequest &$accountRequest, string $userContext
 			}, array_keys($usable_actions), array_values($usable_actions)));
 			$disp .= Html::closeElement('ul');
 		}
-		
+
 		//display the common list of admin comments
 		if ($userContext === 'admin') {
-			$disp .= Xml::listDropDown('scratch-confirmaccount-comment-dropdown', wfMessage( 'scratch-confirmaccount-common-admin-comments' )->text(), wfMessage('scratch-confirmaccount-dropdown-other')->text(), '', 'mw-scratch-confirmaccount-bigselect');
+			$disp .= Html::rawElement(
+				'select',
+				[
+					'name' => 'scratch-confirmaccount-comment-dropdown',
+					'id' => 'scratch-confirmaccount-comment-dropdown',
+					'class' => 'mw-scratch-confirmaccount-bigselect'
+				],
+				Html::element(
+					'option',
+					['value' => ''],
+					wfMessage('scratch-confirmaccount-dropdown-other')->text()
+				)
+			);
 		}
-		
+
 		//display the comment box
 		$disp .= Html::openElement('p');
 		$disp .= Html::element(
@@ -230,7 +244,7 @@ function requestActionsForm(AccountRequest &$accountRequest, string $userContext
 			])
 		);
 		$disp .= Html::closeElement('form');
-		
+
 		$output->addHTML($disp);
 	}
 }

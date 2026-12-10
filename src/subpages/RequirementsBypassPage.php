@@ -3,6 +3,7 @@ require_once __DIR__ . '/../database/DatabaseInteractions.php';
 require_once __DIR__ . '/../common.php';
 
 use MediaWiki\Session\Session;
+use MediaWiki\Html\Html;
 
 class RequirementsBypassPage {
 	private $pageContext;
