@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/database/DatabaseInteractions.php';
 
+use MediaWiki\Html\Html;
 use MediaWiki\Installer\Hook\LoadExtensionSchemaUpdatesHook;
 use MediaWiki\Hook\BeforePageDisplayHook;
 use MediaWiki\Preferences\Hook\GetPreferencesHook;
@@ -35,11 +36,11 @@ class ScratchConfirmAccountHooks implements LoadExtensionSchemaUpdatesHook, Befo
 		if(!$out->getContext()->getTitle()->isSpecial('Recentchanges')){
 			return;
 		}
-		
+
 		$dbr = getReadOnlyDatabase();
 
 		$out->addModuleStyles('ext.scratchConfirmAccount.css');
-		
+
 		$reqCounts = getNumberOfRequestsByStatus(['new'], $dbr)['new'];
 		$reqCounts += getNumberOfRequestsByStatusAndUser(['awaiting-admin'], $user->getId(), $dbr)['awaiting-admin'];
 		if ($reqCounts > 0) {
@@ -67,7 +68,7 @@ class ScratchConfirmAccountHooks implements LoadExtensionSchemaUpdatesHook, Befo
 			$out->prependHTML($reqCountText);
 		}
 	}
-	
+
 	/**
 	 * Adds the preference in Special:Preferences to choose whether the
 	 * Scratch profile page should open after confirming/rejecting a request.
@@ -77,7 +78,7 @@ class ScratchConfirmAccountHooks implements LoadExtensionSchemaUpdatesHook, Befo
 		if (!$user->isAllowed('createaccount')) {
 			return true;
 		}
-		
+
 		$preferences['scratch-confirmaccount-open-scratch'] = [
 			'type' => 'toggle',
 			'label-message' => 'scratch-confirmaccount-open-scratch',
@@ -85,13 +86,13 @@ class ScratchConfirmAccountHooks implements LoadExtensionSchemaUpdatesHook, Befo
 		];
 		return true;
 	}
-	
+
 	/**
 	 * Adds a link to Special:RequestAccount if a link exists for login.
 	 */
 	public function onSkinTemplateNavigation__Universal($skin, &$links) : void {
 		$user = $skin->getUser();
-		
+
 		if ($user->isAnon() && isset($links['user-menu'])) {
 			$links['user-menu']['createaccount'] = [
 				'text' => wfMessage('requestaccount')->text(),
@@ -99,7 +100,7 @@ class ScratchConfirmAccountHooks implements LoadExtensionSchemaUpdatesHook, Befo
 			];
 		}
 	}
-	
+
 	/**
 	 * Shows "View Request" link in the login form.
 	 */
