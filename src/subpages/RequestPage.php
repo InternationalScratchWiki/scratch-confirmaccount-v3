@@ -9,6 +9,7 @@ use MediaWiki\MediaWikiServices;
 use MediaWiki\Revision\SlotRecord;
 use MediaWiki\Html\Html;
 use MediaWiki\Linker\Linker;
+use MediaWiki\Xml\XmlSelect;
 
 function isAuthorizedToViewRequest($requestId, $userContext, &$session) {
 	return $userContext === 'admin' || ($session->exists('requestId') && $session->get('requestId') === $requestId);
@@ -202,19 +203,16 @@ function requestActionsForm(AccountRequest &$accountRequest, string $userContext
 
 		//display the common list of admin comments
 		if ($userContext === 'admin') {
-			$disp .= Html::rawElement(
-				'select',
-				[
-					'name' => 'scratch-confirmaccount-comment-dropdown',
-					'id' => 'scratch-confirmaccount-comment-dropdown',
-					'class' => 'mw-scratch-confirmaccount-bigselect'
-				],
-				Html::element(
-					'option',
-					['value' => ''],
-					wfMessage('scratch-confirmaccount-dropdown-other')->text()
-				)
+			$comments = new XmlSelect(
+				/*name*/ 'scratch-confirmaccount-comment-dropdown',
+				/*id*/ 'scratch-confirmaccount-comment-dropdown',
+				/*default*/ 'other',
 			);
+			$comments->setAttribute('class', 'mw-scratch-confirmaccount-bigselect');
+			$comments->addOptions(Html::listDropdownOptions(
+				wfMessage('scratch-confirmaccount-common-admin-comments')->text()
+			));
+			$disp .= $comments->getHTML();
 		}
 
 		//display the comment box
